@@ -1,17 +1,27 @@
+import random
+import time
+
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status, generics
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated, AllowAny
 from rest_framework.authentication import TokenAuthentication, BasicAuthentication
+from rest_framework.authtoken.models import Token
 from django.shortcuts import get_object_or_404
 from django.contrib.auth import get_user_model
 from django.http import JsonResponse
+from django.conf import settings as django_settings
 
-from .models import Beverage, Cleaner, Party, OpenedBottle
-from .serializers import UserSerializer, BeverageSerializer, CleanerSerializer, PartySerializer, OpenedBottleSerializer
+from .models import Beverage, Cleaner, Party, OpenedBottle, Item
+from .serializers import (
+    UserSerializer, BeverageSerializer, CleanerSerializer, PartySerializer, OpenedBottleSerializer,
+    ItemSerializer,
+)
 
 User = get_user_model()
+
+_pin_store: dict = {}  # pin -> {token, claude_api_key, expires_at}
 
 # Roles con acceso a cada recurso
 CAN_EDIT_BEVERAGES  = ('admin', 'beverage_manager')
@@ -29,6 +39,44 @@ def role(request):
 @permission_classes([AllowAny])
 def health(request):
     return Response({"status": "ok"})
+
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def watch_pin_generate(request):
+    pin = str(random.randint(0, 999999)).zfill(6)
+    token, _ = Token.objects.get_or_create(user=request.user)
+    _pin_store[pin] = {
+        "token": token.key,
+        "claude_api_key": getattr(django_settings, 'CLAUDE_API_KEY', ''),
+        "expires_at": time.time() + 300,
+    }
+    return Response({"pin": pin})
+
+
+@api_view(["POST"])
+@permission_classes([AllowAny])
+def watch_pin_validate(request):
+    pin = request.data.get("pin", "")
+    entry = _pin_store.get(pin)
+    if not entry or time.time() > entry["expires_at"]:
+        _pin_store.pop(pin, None)
+        return Response({"detail": "Invalid PIN"}, status=400)
+    del _pin_store[pin]
+    return Response({"token": entry["token"], "claude_api_key": entry["claude_api_key"]})
+
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def watch_qr(request):
+    token, _ = Token.objects.get_or_create(user=request.user)
+    server_url = request.build_absolute_uri('/').rstrip('/')
+    claude_api_key = getattr(django_settings, 'CLAUDE_API_KEY', '')
+    return Response({
+        "token": token.key,
+        "server_url": server_url,
+        "claude_api_key": claude_api_key,
+    })
 
 
 @api_view(["GET"])
@@ -169,6 +217,21 @@ class CleanerDetailApi(APIView):
             return Response({"detail": "No permission."}, status=403)
         self.get_object(id).delete()
         return Response({"message": "Cleaner deleted"}, status=204)
+
+
+# --- Items ---
+class ItemListView(generics.ListCreateAPIView):
+    authentication_classes = [TokenAuthentication, BasicAuthentication]
+    permission_classes = [IsAuthenticated]
+    queryset = Item.objects.all()
+    serializer_class = ItemSerializer
+
+
+class ItemDetailView(generics.RetrieveUpdateDestroyAPIView):
+    authentication_classes = [TokenAuthentication, BasicAuthentication]
+    permission_classes = [IsAuthenticated]
+    queryset = Item.objects.all()
+    serializer_class = ItemSerializer
 
 
 # --- Parties ---

@@ -1,6 +1,18 @@
+import { API_ORIGIN } from "../config";
 import React, { useState, useEffect, useRef } from "react"
+import { motion } from "framer-motion"
+import ConnectWatch from "./ConnectWatch"
 
-const BASE = "http://127.0.0.1:8000/api"
+const containerVariants = {
+  hidden: {},
+  visible: { transition: { staggerChildren: 0.07 } }
+}
+const cardVariants = {
+  hidden: { opacity: 0, y: 14 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] } }
+}
+
+const BASE = `${API_ORIGIN}/api`
 const headers = (token) => ({ Authorization: `Token ${token}`, "Content-Type": "application/json" })
 
 const STYLES = `
@@ -192,7 +204,8 @@ function ItemCard({ item, onSave, onDelete, canEdit = true }) {
   const brandSlug = (item.brand || item.name || "").toLowerCase().replace(/\s+/g, "").replace(/[^a-z0-9]/g, "")
   const logoUrl = brandSlug ? `https://logo.clearbit.com/${brandSlug}.com` : null
   const initials = (item.name || "?").split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase()
-  const displayImg = item.image_url || logoUrl
+  const toAbsolute = (url) => url?.startsWith('/media/') ? `${API_ORIGIN}${url}` : url
+  const displayImg = toAbsolute(item.image_url) || logoUrl
 
   if (editing) {
     return (
@@ -217,7 +230,11 @@ function ItemCard({ item, onSave, onDelete, canEdit = true }) {
   }
 
   return (
-    <div className="card">
+    <motion.div
+      className="card"
+      variants={cardVariants}
+      whileHover={{ y: -3, boxShadow: "0 8px 28px rgba(0,0,0,0.4)", transition: { duration: 0.2 } }}
+    >
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
         <div>
           <div className="card-name">{item.name}</div>
@@ -243,7 +260,7 @@ function ItemCard({ item, onSave, onDelete, canEdit = true }) {
           <button className="btn-delete" onClick={() => onDelete(item.id)}>Delete</button>
         </div>
       )}
-    </div>
+    </motion.div>
   )
 }
 
@@ -416,6 +433,7 @@ export default function Dashboard({ token, role, activeTab }) {
               </button>
             ))}
           </div>
+          <ConnectWatch token={token} />
         </div>
 
         {loading && <p style={{ color: "rgba(255,255,255,0.3)", textAlign: "center", padding: "40px" }}>Loading...</p>}
@@ -432,9 +450,14 @@ export default function Dashboard({ token, role, activeTab }) {
               )}
             </div>
             {filteredBev.length > 0 ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+              <motion.div
+                className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"
+                variants={containerVariants}
+                initial="hidden"
+                animate="visible"
+              >
                 {filteredBev.map(b => <ItemCard key={b.id} item={b} onSave={updateBeverage} onDelete={deleteBeverage} canEdit={canEditBeverages} />)}
-              </div>
+              </motion.div>
             ) : (
               <p style={{ color: "rgba(255,255,255,0.2)", fontSize: "13px", padding: "16px 0" }}>No beverages found.</p>
             )}
@@ -453,9 +476,14 @@ export default function Dashboard({ token, role, activeTab }) {
               )}
             </div>
             {filteredCln.length > 0 ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+              <motion.div
+                className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"
+                variants={containerVariants}
+                initial="hidden"
+                animate="visible"
+              >
                 {filteredCln.map(c => <ItemCard key={c.id} item={c} onSave={updateCleaner} onDelete={deleteCleaner} canEdit={canEditCleaners} />)}
-              </div>
+              </motion.div>
             ) : (
               <p style={{ color: "rgba(255,255,255,0.2)", fontSize: "13px", padding: "16px 0" }}>No cleaners found.</p>
             )}

@@ -1,6 +1,21 @@
+import { API_ORIGIN } from "../config";
 import React, { useState, useEffect, useRef } from "react"
+import { motion, AnimatePresence } from "framer-motion"
 
-const BASE = "http://127.0.0.1:8000/api"
+const containerVariants = {
+  hidden: {},
+  visible: { transition: { staggerChildren: 0.07 } }
+}
+const cardVariants = {
+  hidden: { opacity: 0, y: 14 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] } }
+}
+const bottleVariants = {
+  hidden: { opacity: 0, scale: 0.95 },
+  visible: { opacity: 1, scale: 1, transition: { duration: 0.3, ease: [0.22, 1, 0.36, 1] } }
+}
+
+const BASE = `${API_ORIGIN}/api`
 
 const STYLES = `
   @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Syne:wght@600;700&display=swap');
@@ -19,7 +34,7 @@ const STYLES = `
   .btn-secondary { padding: 9px 18px; border-radius: 7px; border: 1px solid rgba(255,255,255,0.1); background: transparent; color: rgba(255,255,255,0.4); font-family: 'DM Sans', sans-serif; font-size: 13px; cursor: pointer; }
 
   .party-list { display: flex; flex-direction: column; gap: 20px; }
-  .party-card { background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.07); border-radius: 14px; overflow: hidden; transition: border-color .2s; opacity: 0; transform: translateY(10px); animation: fadeUp .4s ease forwards; }
+  .party-card { background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.07); border-radius: 14px; overflow: hidden; transition: border-color .2s; }
   .party-card:hover { border-color: rgba(255,255,255,0.15); }
   .party-card-header { display: flex; align-items: center; justify-content: space-between; padding: 18px 22px; cursor: pointer; background: rgba(255,255,255,0.01); border-bottom: 1px solid rgba(255,255,255,0.05); gap: 16px; flex-wrap: wrap; }
   .party-card-header:hover { background: rgba(255,255,255,0.03); }
@@ -484,13 +499,18 @@ export default function Parties({ token, activeTab }) {
         )}
 
         {!loading && !error && parties.length > 0 && (
-          <div className="party-list">
-            {parties.map((party, idx) => {
+          <motion.div className="party-list" variants={containerVariants} initial="hidden" animate="visible">
+            {parties.map((party) => {
               const bottles = party.opened_bottles || []
               const totalCost = bottles.reduce((s, b) => s + parseFloat(b.price_per_unit || 0), 0)
               const isOpen = !!expanded[party.id]
               return (
-                <div key={`party-${party.id}`} className="party-card" style={{ animationDelay: `${idx * 0.06}s` }}>
+                <motion.div
+                  key={`party-${party.id}`}
+                  className="party-card"
+                  variants={cardVariants}
+                  whileHover={{ borderColor: 'rgba(255,255,255,0.18)', transition: { duration: 0.2 } }}
+                >
                   <div className="party-card-header" onClick={() => toggleExpand(party.id)}>
                     <div className="party-info">
                       <div className="party-name">{party.name}</div>
@@ -513,8 +533,16 @@ export default function Parties({ token, activeTab }) {
                     </div>
                   </div>
 
+                  <AnimatePresence initial={false}>
                   {isOpen && (
-                    <div className="party-body">
+                    <motion.div
+                      className="party-body"
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: "auto", opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                      style={{ overflow: "hidden" }}
+                    >
                       <div className="party-body-top">
                         <span className="party-body-label">{bottles.length} bottle{bottles.length !== 1 ? "s" : ""} opened</span>
                         <button className="btn-primary" style={{ padding:"6px 14px", fontSize:"12px" }} onClick={() => setBottleModal(party.id)}>
@@ -525,9 +553,9 @@ export default function Parties({ token, activeTab }) {
                       {bottles.length === 0 ? (
                         <div className="no-bottles"><div className="no-bottles-icon">🍾</div><div>No bottles registered yet</div></div>
                       ) : (
-                        <div className="bottles-grid">
+                        <motion.div className="bottles-grid" variants={containerVariants} initial="hidden" animate="visible">
                           {bottles.map(bottle => (
-                            <div key={`bottle-${bottle.id}`} className="bottle-card">
+                            <motion.div key={`bottle-${bottle.id}`} className="bottle-card" variants={bottleVariants} whileHover={{ y: -2, transition: { duration: 0.2 } }}>
                               <div className="bottle-card-top">
                                 <div style={{ flex:1, minWidth:0 }}>
                                   <div className="bottle-name">{bottle.name}</div>
@@ -549,16 +577,17 @@ export default function Parties({ token, activeTab }) {
                                   <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
                                 </svg>
                               </button>
-                            </div>
+                            </motion.div>
                           ))}
-                        </div>
+                        </motion.div>
                       )}
-                    </div>
+                    </motion.div>
                   )}
-                </div>
+                  </AnimatePresence>
+                </motion.div>
               )
             })}
-          </div>
+          </motion.div>
         )}
       </div>
 

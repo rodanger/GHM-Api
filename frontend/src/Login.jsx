@@ -1,6 +1,7 @@
+import { API_ORIGIN } from "./config";
 import React, { useState, useEffect } from "react";
 
-const BASE_URL = "http://127.0.0.1:8000";
+const BASE_URL = `${API_ORIGIN}`;
 
 const saveSession = (token, username, role) => {
   localStorage.setItem("ghm_token", token);

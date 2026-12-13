@@ -1,79 +1,128 @@
+# GHM Inventory Management System
 
-LAST UPDATE: 18/10/2025
+**Graydon Hall Manor** — Professional inventory management system for luxury hospitality.
 
+---
 
+## Overview
 
-Characteristics of the REST API
+Full-stack web app to manage beverages, cleaning supplies, and event bottle tracking. Built with real-time analytics and an AI-powered assistant.
 
-<\/-----------------------------------------\/>
+---
 
-- Inventory System  
-- Low Stock Notification
-- Waste prevention
-- Purchase Optimization 
-- Analisys & Report 
+## Tech Stack
 
-<\/-------------------------------------------\/>
+**Frontend:** React 19 · Vite · Tailwind CSS · Framer Motion · Chart.js  
+**Backend:** Django 4 · Django REST Framework · PostgreSQL  
+**AI:** Claude Sonnet 4 (Anthropic API)
 
-End Points///
+---
 
-/api/beverages ---> Beverages Json Data
-/api/cleaners   ---> Cleaning Product Data
+## Features
 
-you can apply CRUD already.
+### Dashboard
+- Manage beverages and cleaners with full CRUD
+- Search by name or brand, filter by category
+- Low stock badges when quantity falls below threshold
+- Brand logos via Clearbit API (fallback to initials)
+- Inline editing and modal creation
+- AI Inventory Assistant (floating chat)
 
+### Analytics
+- KPI cards: total products, total units, low stock count, categories
+- Category bar chart and inventory value breakdown
+- Low stock alerts with progress bars
+- Pie chart for inventory distribution
+- AI Analytics Assistant for trend insights
 
-------------------
-How to use the API
-------------------
+### Events (Parties)
+- Create and manage events/parties
+- Register opened bottles per event (from inventory or custom)
+- Track cost, quantity, who opened it, and notes
+- Total cost and bottle count per event
+- AI Event Assistant for consumption analysis
 
-1. Authentication is required to use it, get your token first. ---->
+### Authentication & Roles
+| Role              | Access                                     |
+|-------------------|--------------------------------------------|
+| Admin             | Full access to all features                |
+| Beverage Manager  | Beverages, Analytics, Events               |
+| Bartender         | View beverages, Analytics, Events          |
+| Chef              | Cleaners, Analytics                        |
 
-2. Create/POST ex. ---->
-                 
-   URL: http://127.0.0.1:8000/api/beverages/ 
+### UI/UX
+- Dark / Light theme toggle (persistent)
+- Responsive design (mobile, tablet, desktop)
+- Smooth animations with Framer Motion
 
-          {
-            "name": "Smirnoff",
-            "brand": "Diageo",
-            "quantity": 7,
-            "unit": "bottles",
-            "category": "Vodka"
-          }
-            
-3. Read/GET ex. ------> 
+---
 
-                   
-   URL: http://127.0.0.1:8000/api/beverages/
-         
+## API Endpoints
 
-4. Update/PUT ------->  
+```
+POST   /api-token-auth/                        Auth token
+GET    /api/me/                                Current user
 
-         URL: http://localhost:8000/beverages/1/
-                  
-              EX:
-                  {
-                    "name": "Black Label",
-                    "brand": "Diageo",
-                    "quantity": 12,
-                    "unit": "bottles",
-                    "category": "Vodka",
-                    "min_stock": 8
-                  }
+GET/POST           /api/beverages/             List / create beverages
+GET/PUT/DELETE     /api/beverages/<id>/        Beverage detail
 
-5. Delete ---->
+GET/POST           /api/cleaners/              List / create cleaners
+GET/PUT/DELETE     /api/cleaners/<id>/         Cleaner detail
 
-        Be measure to select the beverageId to delete this product
+GET/POST           /api/parties/               List / create events
+GET/PUT/DELETE     /api/parties/<id>/          Event detail
 
-        URL: http://localhost:8000/api/beverages/15/ 
+GET/POST           /api/parties/<id>/bottles/          List / add bottles
+GET/PUT/DELETE     /api/parties/<id>/bottles/<id>/     Bottle detail
 
-              EX: 
+GET    /api/health/                            Health check
+```
 
-                   {
-                     "name": "Smirnoff",
-                     "brand": "Diageo",
-                     "quantity": 7,
-                     "unit": "bottles",
-                     "category": "Vodka"
-                    }
-            
+---
+
+## Quick Start
+
+```bash
+# Backend
+pip install -r requirements.txt
+python manage.py migrate
+python manage.py runserver
+
+# Frontend
+cd frontend
+npm install
+npm run dev
+```
+
+---
+
+## Example Requests
+
+**Create a beverage**
+```json
+POST /api/beverages/
+{
+  "name": "Smirnoff",
+  "brand": "Diageo",
+  "quantity": 7,
+  "unit": "bottles",
+  "category": "Vodka",
+  "min_stock": 3
+}
+```
+
+**Register an opened bottle in an event**
+```json
+POST /api/parties/1/bottles/
+{
+  "name": "Black Label",
+  "brand": "Diageo",
+  "price_per_unit": 85.00,
+  "opened_by": "John",
+  "notes": "Table 5"
+}
+```
+
+---
+
+*Last updated: 2026-05-20*

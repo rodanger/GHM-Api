@@ -34,3 +34,7 @@ Thumbs.db
 
 # Analysis / reports
 analysis_results.md
+
+# Vercel
+.vercel
+.env*

@@ -10,6 +10,7 @@ class User(AbstractUser):
         ('bartender',        'Bartender'),
         ('chef',             'Chef'),
     ]
+    
     role = models.CharField(max_length=20, choices=ROLE_CHOICES, default='bartender')
 
     def __str__(self):
@@ -62,6 +63,45 @@ class Cleaner(models.Model):
         return self.quantity <= self.min_stock
 
 
+# ─── Item ─────────────────────────────────────────────────────
+class Item(models.Model):
+    CATEGORY_CHOICES = [
+        ('glassware', 'Glassware'),
+        ('tableware', 'Tableware'),
+        ('furniture', 'Furniture'),
+        ('linen',     'Linen'),
+        ('equipment', 'Equipment'),
+        ('other',     'Other'),
+    ]
+
+    name               = models.CharField(max_length=200)
+    category           = models.CharField(max_length=20, choices=CATEGORY_CHOICES, default='other')
+    subcategory        = models.CharField(max_length=100, blank=True)
+    total_quantity     = models.IntegerField(default=0)
+    available_quantity = models.IntegerField(default=0)
+    in_use_quantity    = models.IntegerField(default=0)
+    damaged_quantity   = models.IntegerField(default=0)
+    location           = models.CharField(max_length=100, blank=True)
+    unit               = models.CharField(max_length=50, blank=True)
+    min_stock          = models.IntegerField(default=0)
+    notes              = models.TextField(blank=True)
+    image_url          = models.CharField(max_length=500, blank=True)
+    created_at         = models.DateTimeField(auto_now_add=True)
+    updated_at         = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['name']
+        verbose_name = 'Item'
+        verbose_name_plural = 'Items'
+
+    def __str__(self):
+        return f"{self.name} ({self.available_quantity}/{self.total_quantity})"
+
+    @property
+    def is_low_stock(self):
+        return self.available_quantity <= self.min_stock
+
+
 # ─── Party ────────────────────────────────────────────────────
 class Party(models.Model):
     name       = models.CharField(max_length=150)
@@ -90,7 +130,7 @@ class Party(models.Model):
 class OpenedBottle(models.Model):
     party          = models.ForeignKey(Party, on_delete=models.CASCADE, related_name='opened_bottles')
     beverage       = models.ForeignKey(Beverage, on_delete=models.SET_NULL, null=True, blank=True, related_name='openings')
-    # Campos desnormalizados por si el beverage se elimina después
+    # Fields denormalized in case the beverage is deleted later
     name           = models.CharField(max_length=100)
     brand          = models.CharField(max_length=100, blank=True, null=True)
     image_url      = models.URLField(max_length=500, blank=True, null=True)

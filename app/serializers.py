@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import Beverage, Cleaner, Party, OpenedBottle
+from .models import Beverage, Cleaner, Party, OpenedBottle, Item
 from django.contrib.auth import get_user_model
 
 User = get_user_model()
@@ -35,6 +35,19 @@ class CleanerSerializer(serializers.ModelSerializer):
     class Meta:
         model = Cleaner
         fields = ['id', 'name', 'brand', 'quantity', 'unit', 'category', 'min_stock', 'image_url']
+
+
+# ─── Item ─────────────────────────────────────────────────────
+class ItemSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Item
+        fields = [
+            'id', 'name', 'category', 'subcategory',
+            'total_quantity', 'available_quantity', 'in_use_quantity', 'damaged_quantity',
+            'location', 'unit', 'min_stock', 'notes', 'image_url',
+            'created_at', 'updated_at',
+        ]
+        read_only_fields = ['id', 'created_at', 'updated_at']
 
 
 # ─── OpenedBottle ─────────────────────────────────────────────

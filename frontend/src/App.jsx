@@ -4,6 +4,7 @@ import Navbar from "./components/Navbar";
 import Dashboard from "./components/Dashboard";
 import Analytics from "./components/Analytics";
 import Parties from "./components/Parties";
+import Items from "./components/Items";
 import Login from "./Login";
 
 export default function App() {
@@ -36,6 +37,7 @@ export default function App() {
   const canSeeDashboard = true; // todos ven el dashboard (aunque chef no ve beverages)
   const canSeeAnalytics = ['admin', 'beverage_manager', 'bartender', 'chef'].includes(role);
   const canSeeParties   = ['admin', 'beverage_manager', 'bartender'].includes(role);
+  const canSeeItems     = ['admin', 'beverage_manager', 'bartender', 'chef'].includes(role);
 
   return (
     <div>
@@ -49,6 +51,7 @@ export default function App() {
       {activeTab === "dashboard" && <Dashboard token={token} role={role} activeTab={activeTab} />}
       {activeTab === "analytics" && canSeeAnalytics && <Analytics token={token} role={role} />}
       {activeTab === "parties"   && canSeeParties   && <Parties   token={token} role={role} activeTab={activeTab} />}
+      {activeTab === "items"     && canSeeItems     && <Items     token={token} role={role} />}
     </div>
   );
 }

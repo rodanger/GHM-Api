@@ -1,6 +1,17 @@
+import { API_ORIGIN } from "../config";
 import React, { useState, useEffect, useRef } from "react"
+import { motion } from "framer-motion"
 
-const BASE = "http://127.0.0.1:8000/api"
+const containerVariants = {
+  hidden: {},
+  visible: { transition: { staggerChildren: 0.08 } }
+}
+const cardVariants = {
+  hidden: { opacity: 0, y: 14 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] } }
+}
+
+const BASE = `${API_ORIGIN}/api`
 
 const STYLES = `
   @import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&family=Syne:wght@400;600;700&display=swap');
@@ -35,14 +46,7 @@ const STYLES = `
     padding: 22px 24px;
     position: relative;
     overflow: hidden;
-    opacity: 0;
-    transform: translateY(12px);
-    animation: fadeUp 0.5s ease forwards;
   }
-  .kpi-card:nth-child(1) { animation-delay: 0.05s; }
-  .kpi-card:nth-child(2) { animation-delay: 0.1s; }
-  .kpi-card:nth-child(3) { animation-delay: 0.15s; }
-  .kpi-card:nth-child(4) { animation-delay: 0.2s; }
   .kpi-card::before {
     content: '';
     position: absolute;
@@ -61,13 +65,7 @@ const STYLES = `
     border-radius: 14px;
     padding: 24px;
     margin-bottom: 24px;
-    opacity: 0;
-    transform: translateY(12px);
-    animation: fadeUp 0.5s ease forwards;
   }
-  .an-section:nth-child(1) { animation-delay: 0.25s; }
-  .an-section:nth-child(2) { animation-delay: 0.35s; }
-  .an-section:nth-child(3) { animation-delay: 0.45s; }
   .an-section-title {
     font-family: 'Syne', sans-serif;
     font-size: 15px;
@@ -430,8 +428,13 @@ export default function Analytics({ token, role }) {
           <p className="an-subtitle">Real-time inventory overview · GHM Inventory System</p>
         </div>
 
-        <div className="kpi-grid">
-          <div className="kpi-card">
+        <motion.div
+          className="kpi-grid"
+          variants={containerVariants}
+          initial="hidden"
+          animate="visible"
+        >
+          <motion.div className="kpi-card" variants={cardVariants} whileHover={{ y: -3, transition: { duration: 0.2 } }}>
             <div className="kpi-label">Total Products</div>
             <div className="kpi-value">{totalItems}</div>
             <div className="kpi-sub">
@@ -440,30 +443,30 @@ export default function Analytics({ token, role }) {
               {canSeeCleaners && `${cleaners.length} clean`}
             </div>
             <div className="kpi-icon">📦</div>
-          </div>
-          <div className="kpi-card">
+          </motion.div>
+          <motion.div className="kpi-card" variants={cardVariants} whileHover={{ y: -3, transition: { duration: 0.2 } }}>
             <div className="kpi-label">Total Units in Stock</div>
             <div className="kpi-value">{totalUnits.toLocaleString()}</div>
             <div className="kpi-sub">across all categories</div>
             <div className="kpi-icon">🗂</div>
-          </div>
-          <div className="kpi-card">
+          </motion.div>
+          <motion.div className="kpi-card" variants={cardVariants} whileHover={{ y: -3, transition: { duration: 0.2 } }}>
             <div className="kpi-label">Low Stock Alerts</div>
             <div className="kpi-value" style={{ color: lowStock.length > 0 ? "#f87171" : "#4ade80" }}>
               {lowStock.length}
             </div>
             <div className="kpi-sub">{lowStock.length === 0 ? "All items stocked ✓" : "items need reorder"}</div>
             <div className="kpi-icon">⚠️</div>
-          </div>
-          <div className="kpi-card">
+          </motion.div>
+          <motion.div className="kpi-card" variants={cardVariants} whileHover={{ y: -3, transition: { duration: 0.2 } }}>
             <div className="kpi-label">Categories</div>
             <div className="kpi-value">{catData.length}</div>
             <div className="kpi-sub">unique product types</div>
             <div className="kpi-icon">🏷</div>
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
 
-        <div className="an-section">
+        <motion.div className="an-section" variants={cardVariants} initial="hidden" animate="visible">
           <div className="an-section-title">
             ⚠️ Low Stock Alerts
             <span>{lowStock.length} item{lowStock.length !== 1 ? "s" : ""} below minimum</span>
@@ -474,12 +477,12 @@ export default function Analytics({ token, role }) {
               <div>All products are adequately stocked</div>
             </div>
           ) : (
-            <div className="low-grid">
-              {lowStock.map((item, i) => {
+            <motion.div className="low-grid" variants={containerVariants} initial="hidden" animate="visible">
+              {lowStock.map((item) => {
                 const pct = Math.min((item.quantity / item.min_stock) * 100, 100)
                 const isBev = beverages.some(b => b.id === item.id)
                 return (
-                  <div key={item.id} className="low-card" style={{ animationDelay: `${i * 0.05}s` }}>
+                  <motion.div key={item.id} className="low-card" variants={cardVariants}>
                     <div className="low-card-top">
                       <div className="low-card-top-left">
                         <div className="low-type-badge">{isBev ? "Beverage" : "Cleaner"}</div>
@@ -495,15 +498,15 @@ export default function Analytics({ token, role }) {
                       <span className="low-current">{item.quantity} {item.unit}</span>
                       <span className="low-min">min: {item.min_stock}</span>
                     </div>
-                  </div>
+                  </motion.div>
                 )
               })}
-            </div>
+            </motion.div>
           )}
-        </div>
+        </motion.div>
 
         <div className="an-two-col">
-          <div className="an-section" style={{ marginBottom: 0 }}>
+          <motion.div className="an-section" style={{ marginBottom: 0 }} variants={cardVariants} initial="hidden" animate="visible">
             <div className="an-section-title">
               📊 Stock by Category
               <span>{catData.length} categories</span>
@@ -526,9 +529,9 @@ export default function Analytics({ token, role }) {
                 <p style={{ color: "rgba(255,255,255,0.2)", fontSize: "13px" }}>No data available.</p>
               )}
             </div>
-          </div>
+          </motion.div>
 
-          <div className="an-section" style={{ marginBottom: 0 }}>
+          <motion.div className="an-section" style={{ marginBottom: 0 }} variants={cardVariants} initial="hidden" animate="visible">
             <div className="an-section-title">
               💼 Inventory Value
               <span>units as stock proxy</span>
@@ -585,7 +588,7 @@ export default function Analytics({ token, role }) {
                 <div style={{ flex: 1, background: "linear-gradient(90deg, #34d399, #10b981)", transition: "width 1s ease" }} />
               </div>
             </div>
-          </div>
+          </motion.div>
         </div>
 
       </div>

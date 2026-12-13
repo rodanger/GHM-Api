@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import { Dialog, DialogPanel } from '@headlessui/react'
 import { Bars3Icon, XMarkIcon } from '@heroicons/react/24/outline'
+import { motion } from 'framer-motion'
 
 export default function Navbar({ username, role, onLogout, setActiveTab, activeTab }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
@@ -24,6 +25,7 @@ export default function Navbar({ username, role, onLogout, setActiveTab, activeT
     { name: 'Dashboard', tab: 'dashboard', roles: ['admin', 'beverage_manager', 'bartender', 'chef'] },
     { name: 'Analytics',  tab: 'analytics', roles: ['admin', 'beverage_manager', 'bartender', 'chef'] },
     { name: 'Events', tab: 'parties', roles: ['admin', 'beverage_manager', 'bartender'] },
+    { name: 'Items', tab: 'items', roles: ['admin', 'beverage_manager', 'bartender', 'chef'] },
   ]
   const navigation = allTabs.filter(item => item.roles.includes(role))
 
@@ -46,7 +48,16 @@ export default function Navbar({ username, role, onLogout, setActiveTab, activeT
           <div className="flex lg:flex-1">
             <a href="#" className="-m-1.5 p-1.5">
               <span className="sr-only">GHM</span>
-              <img src="https://www.graydonhall.com/wp-content/themes/custom-theme/img/logo.svg" alt="Logo" className="h-8 w-auto" />
+              <motion.img
+                src="https://www.graydonhall.com/wp-content/themes/custom-theme/img/logo.svg"
+                alt="Logo"
+                className="h-8 w-auto"
+                initial={{ opacity: 0, x: -12 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                whileHover={{ scale: 1.07 }}
+                whileTap={{ scale: 0.96 }}
+              />
             </a>
           </div>
 
